@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Chat Clone</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Simple Gemini Chat</div>
+            <button id="new-chat-btn" class="new-chat-btn">+ محادثة جديدة</button>
+            <div class="hint-box">
+                <h3>فكرة المشروع</h3>
+                <p>واجهة دردشة بسيطة ترسل السؤال إلى Gemini API وتعرض الرد.</p>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <h1>صفحة دردشة بسيطة</h1>
+                <p>اسأل النموذج أي سؤال، وسيجيبك مباشرة.</p>
+            </header>
+
+            <section id="chat-box" class="chat-box">
+                <div class="message model">
+                    <div class="bubble">
+                        أهلاً بك. أنا نسخة مبسطة من صفحة دردشة تعتمد على Gemini API. اكتب سؤالك للبدء.
+                    </div>
+                </div>
+            </section>
+
+            <form id="chat-form" class="input-area">
+                <input
+                    type="text"
+                    id="message-input"
+                    placeholder="اكتب رسالتك هنا..."
+                    autocomplete="off"
+                />
+                <button type="submit" id="send-btn">إرسال</button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        const chatForm = document.getElementById("chat-form");
+        const input = document.getElementById("message-input");
+        const newChatBtn = document.getElementById("new-chat-btn");
+
+        // We keep a very simple local history for multi-turn conversation
+        let history = [];
+
+        function addMessage(text, sender) {
+            const wrapper = document.createElement("div");
+            wrapper.className = `message ${sender}`;
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = text;
+
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return wrapper;
+        }
+
+        function resetChat() {
+            history = [];
+            chatBox.innerHTML = `
+                <div class="message model">
+                    <div class="bubble">
+                        بدأت محادثة جديدة. اكتب سؤالك.
+                    </div>
+                </div>
+            `;
+        }
+
+        newChatBtn.addEventListener("click", resetChat);
+
+        chatForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, "user");
+            history.push({ role: "user", text: message });
+            input.value = "";
+
+            const thinkingMsg = addMessage("جاري التفكير...", "model");
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        history: history
+                    })
+                });
+
+                const data = await response.json();
+                thinkingMsg.remove();
+
+                const reply = data.reply || "لم يصل رد من الخادم.";
+                addMessage(reply, "model");
+                history.push({ role: "model", text: reply });
+
+            } catch (error) {
+                thinkingMsg.remove();
+                addMessage("حدث خطأ أثناء الاتصال بالخادم.", "model");
+            }
+        });
+    </script>
+</body>
+</html>
