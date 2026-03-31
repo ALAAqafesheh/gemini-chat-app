@@ -3,30 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gemini Chat Clone</title>
+    <title>Gemini Chat</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <div class="app-shell">
         <aside class="sidebar">
-            <div class="brand">Simple Gemini Chat</div>
+            <div class="brand">Gemini Chat</div>
             <button id="new-chat-btn" class="new-chat-btn">+ محادثة جديدة</button>
-            <div class="hint-box">
-                <h3>فكرة المشروع</h3>
-                <p>واجهة دردشة بسيطة ترسل السؤال إلى Gemini API وتعرض الرد.</p>
-            </div>
         </aside>
 
         <main class="main-panel">
-            <header class="topbar">
-                <h1>صفحة دردشة بسيطة</h1>
-                <p>اسأل النموذج أي سؤال، وسيجيبك مباشرة.</p>
-            </header>
-
             <section id="chat-box" class="chat-box">
                 <div class="message model">
                     <div class="bubble">
-                        أهلاً بك. أنا نسخة مبسطة من صفحة دردشة تعتمد على Gemini API. اكتب سؤالك للبدء.
+                        أهلاً بك، اكتب سؤالك للبدء.
                     </div>
                 </div>
             </section>
@@ -49,7 +40,6 @@
         const input = document.getElementById("message-input");
         const newChatBtn = document.getElementById("new-chat-btn");
 
-        // We keep a very simple local history for multi-turn conversation
         let history = [];
 
         function addMessage(text, sender) {
